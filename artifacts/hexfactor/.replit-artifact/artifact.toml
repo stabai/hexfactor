@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Hexfactor"
+version = "1.0.0"
+id = "artifacts/tangy-tuesday"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18105
+
+[services.development]
+run = "pnpm --filter @workspace/hexfactor run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/hexfactor", "run", "build" ]
+publicDir = "artifacts/hexfactor/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18105"
+BASE_PATH = "/"

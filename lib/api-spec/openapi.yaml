@@ -1,0 +1,624 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Hexfactor API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+  - name: storage
+  - name: game
+  - name: flipbooks
+  - name: me
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestUploadUrlInput"
+      responses:
+        "200":
+          description: Presigned URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+
+  /game/start:
+    post:
+      operationId: startGameSession
+      tags: [game]
+      summary: Start a new math board (returns target and numbers to choose from)
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartGameSessionInput"
+      responses:
+        "200":
+          description: New board
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameSession"
+
+  /game/sessions/{sessionId}/answer:
+    post:
+      operationId: submitAnswer
+      tags: [game]
+      summary: Submit a chosen pair of numbers for the meta board
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitAnswerInput"
+      responses:
+        "200":
+          description: Answer result. If correct, returns the unlocked frame.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnswerResult"
+
+  /game/sessions/{sessionId}/sub-answer:
+    post:
+      operationId: submitSubAnswer
+      tags: [game]
+      summary: Submit a chosen pair of numbers for one of the six sub-boards
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitSubAnswerInput"
+      responses:
+        "200":
+          description: Sub-answer result.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubAnswerResult"
+
+  /flipbooks:
+    get:
+      operationId: searchFlipbooks
+      tags: [flipbooks]
+      summary: Search flipbooks by name or number
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: number
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of flipbook summaries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FlipbookSummary"
+    post:
+      operationId: createFlipbook
+      tags: [flipbooks]
+      summary: Create a new flipbook with frames
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFlipbookInput"
+      responses:
+        "200":
+          description: Created flipbook
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlipbookSummary"
+
+  /flipbooks/popular:
+    get:
+      operationId: listPopularFlipbooks
+      tags: [flipbooks]
+      summary: Most-played / most-unlocked flipbooks
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FlipbookSummary"
+
+  /flipbooks/mine:
+    get:
+      operationId: listMyFlipbooks
+      tags: [flipbooks]
+      summary: Flipbooks uploaded by the current user
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FlipbookSummary"
+
+  /flipbooks/unlocked:
+    get:
+      operationId: listUnlockedFlipbooks
+      tags: [flipbooks]
+      summary: Flipbooks the current user has unlocked at least one frame in
+      responses:
+        "200":
+          description: List
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FlipbookSummary"
+
+  /flipbooks/{flipbookId}:
+    get:
+      operationId: getFlipbook
+      tags: [flipbooks]
+      summary: Get flipbook details with current user progress (frames hidden until unlocked)
+      parameters:
+        - name: flipbookId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Flipbook detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlipbookDetail"
+
+  /me/current-flipbook:
+    get:
+      operationId: getMyCurrentFlipbook
+      tags: [me]
+      summary: Get the user's currently active flipbook
+      responses:
+        "200":
+          description: Current flipbook
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentFlipbook"
+    put:
+      operationId: setMyCurrentFlipbook
+      tags: [me]
+      summary: Switch the user's currently active flipbook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetCurrentFlipbookBody"
+      responses:
+        "200":
+          description: Updated current flipbook
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentFlipbook"
+
+  /me/dashboard:
+    get:
+      operationId: getMyDashboard
+      tags: [me]
+      summary: Dashboard stats for the current user
+      responses:
+        "200":
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+
+  /me/recent-unlocks:
+    get:
+      operationId: getMyRecentUnlocks
+      tags: [me]
+      summary: Recent frame unlocks for the current user
+      responses:
+        "200":
+          description: Recent unlocks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecentUnlock"
+
+  /debug/flipbook-unlocks/{flipbookId}:
+    parameters:
+      - name: flipbookId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: debugGetFlipbookUnlocks
+      tags: [debug]
+      summary: (Dev only) Get all frames in a flipbook with their unlock state
+      responses:
+        "200":
+          description: Frames with unlock state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DebugFlipbookUnlocks"
+        "404":
+          description: Debug routes not enabled, or flipbook not found
+    put:
+      operationId: debugSetFlipbookUnlocks
+      tags: [debug]
+      summary: (Dev only) Replace which frames in a flipbook are unlocked for the current user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DebugFlipbookUnlocksInput"
+      responses:
+        "200":
+          description: Updated state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DebugFlipbookUnlocks"
+        "404":
+          description: Debug routes not enabled, or flipbook not found
+
+  /debug/flipbooks/{flipbookId}:
+    delete:
+      operationId: debugDeleteFlipbook
+      tags: [debug]
+      summary: (Dev only) Permanently delete a flipbook, its frames, and all unlocks
+      parameters:
+        - name: flipbookId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  deleted: { type: boolean }
+                  id: { type: string }
+                required: [deleted, id]
+        "404":
+          description: Flipbook not found
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status: { type: string }
+      required: [status]
+
+    RequestUploadUrlInput:
+      type: object
+      properties:
+        name: { type: string }
+        size: { type: integer }
+        contentType: { type: string }
+      required: [name, size, contentType]
+
+    UploadUrlResponse:
+      type: object
+      properties:
+        uploadURL: { type: string }
+        objectPath: { type: string }
+      required: [uploadURL, objectPath]
+
+    GameMode:
+      type: string
+      enum: [practice, regular, expert]
+      description: |
+        Difficulty mode.
+        - "practice": single hex, every tile ≤ 12, no card-unlock reward.
+          Pure times-table drill for kids learning multiplication.
+        - "regular": recursive hex-of-hexes with a constrained meta target
+          (N ∈ {48, 60, 72, 80, 96, 120}) and answer pair from {6, 8, 10, 12}.
+          Awards a card on completion.
+        - "expert": full recursive bundle, tiles up to 132, no constraint
+          on the meta target. Awards a card on completion.
+
+    StartGameSessionInput:
+      type: object
+      properties:
+        mode:
+          $ref: "#/components/schemas/GameMode"
+      required: []
+
+    GameSession:
+      type: object
+      description: "A new game session: meta board plus six sub-boards (one per meta tile)."
+      properties:
+        sessionId: { type: string }
+        mode:
+          $ref: "#/components/schemas/GameMode"
+        meta:
+          $ref: "#/components/schemas/BoardView"
+        subs:
+          type: array
+          description: |
+            Sub-boards. In expert mode, six entries with subs[i].target ===
+            meta.numbers[i]. In regular mode, an empty array — there are no
+            sub-puzzles, the player solves the meta board directly.
+          items:
+            $ref: "#/components/schemas/BoardView"
+      required: [sessionId, mode, meta, subs]
+
+    BoardView:
+      type: object
+      properties:
+        target: { type: integer, description: "Product the user must find" }
+        numbers:
+          type: array
+          items: { type: integer }
+          description: "6 numbers shown on the board; exactly two multiply to target"
+      required: [target, numbers]
+
+    SubmitAnswerInput:
+      type: object
+      properties:
+        a: { type: integer }
+        b: { type: integer }
+        elapsedMs: { type: integer, description: "Time spent on this answer attempt" }
+      required: [a, b, elapsedMs]
+
+    SubmitSubAnswerInput:
+      type: object
+      properties:
+        slotIndex:
+          type: integer
+          description: "Index 0-5 indicating which meta-tile slot's sub-board this answer is for"
+        a: { type: integer }
+        b: { type: integer }
+      required: [slotIndex, a, b]
+
+    SubAnswerResult:
+      type: object
+      properties:
+        correct: { type: boolean }
+        slotIndex: { type: integer }
+        allSubsSolved:
+          type: boolean
+          description: "True once all six sub-boards have been solved"
+      required: [correct, slotIndex, allSubsSolved]
+
+    AnswerResult:
+      type: object
+      properties:
+        correct: { type: boolean }
+        unlockedFrame:
+          oneOf:
+            - $ref: "#/components/schemas/UnlockedFrame"
+            - type: "null"
+        flipbookComplete: { type: boolean }
+      required: [correct, flipbookComplete]
+
+    UnlockedFrame:
+      type: object
+      properties:
+        frameId: { type: string }
+        flipbookId: { type: string }
+        flipbookName: { type: string }
+        flipbookNumber: { type: integer }
+        position: { type: integer }
+        totalFrames: { type: integer }
+        unlockedCount: { type: integer }
+        name: { type: string }
+        mediaUrl: { type: string }
+        mediaType:
+          type: string
+          enum: [video, gif, url, image]
+      required: [frameId, flipbookId, flipbookName, flipbookNumber, position, totalFrames, unlockedCount, name, mediaUrl, mediaType]
+
+    CurrentFlipbook:
+      type: object
+      properties:
+        flipbookId: { type: string, nullable: true }
+        name: { type: string, nullable: true }
+        number: { type: integer, nullable: true }
+      required: [flipbookId, name, number]
+
+    SetCurrentFlipbookBody:
+      type: object
+      properties:
+        flipbookId: { type: string }
+      required: [flipbookId]
+
+    FlipbookSummary:
+      type: object
+      properties:
+        id: { type: string }
+        number: { type: integer }
+        name: { type: string }
+        totalFrames: { type: integer }
+        unlockedCount: { type: integer, description: "How many frames the current user has unlocked" }
+        complete: { type: boolean }
+        createdAt: { type: string, format: date-time }
+      required: [id, number, name, totalFrames, unlockedCount, complete, createdAt]
+
+    FlipbookDetail:
+      type: object
+      properties:
+        id: { type: string }
+        number: { type: integer }
+        name: { type: string }
+        totalFrames: { type: integer }
+        unlockedCount: { type: integer }
+        complete: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        frames:
+          type: array
+          items:
+            $ref: "#/components/schemas/FlipbookFrame"
+      required: [id, number, name, totalFrames, unlockedCount, complete, createdAt, frames]
+
+    FlipbookFrame:
+      type: object
+      description: "Frame entry; mediaUrl/name/mediaType are null when locked for current user."
+      properties:
+        position: { type: integer }
+        unlocked: { type: boolean }
+        frameId:
+          oneOf: [{ type: string }, { type: "null" }]
+        name:
+          oneOf: [{ type: string }, { type: "null" }]
+        mediaUrl:
+          oneOf: [{ type: string }, { type: "null" }]
+        mediaType:
+          oneOf:
+            - type: string
+              enum: [video, gif, url, image]
+            - type: "null"
+      required: [position, unlocked, frameId, name, mediaUrl, mediaType]
+
+    CreateFlipbookInput:
+      type: object
+      properties:
+        name: { type: string }
+        frames:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              mediaUrl: { type: string, description: "Either a public URL or an objectPath returned from upload (/objects/...)" }
+              mediaType:
+                type: string
+                enum: [video, gif, url, image]
+            required: [name, mediaUrl, mediaType]
+      required: [name, frames]
+
+    Dashboard:
+      type: object
+      properties:
+        totalCompletedBoards: { type: integer }
+        totalUnlockedFrames: { type: integer }
+        completedFlipbooks: { type: integer }
+        inProgressFlipbooks: { type: integer }
+        averageBoardSeconds: { type: number }
+        recentAverageBoardSeconds: { type: number, description: "Average over last 7 days" }
+        weekly:
+          type: array
+          description: "Last 12 weeks of activity (oldest first)"
+          items:
+            $ref: "#/components/schemas/WeeklyStat"
+      required: [totalCompletedBoards, totalUnlockedFrames, completedFlipbooks, inProgressFlipbooks, averageBoardSeconds, recentAverageBoardSeconds, weekly]
+
+    WeeklyStat:
+      type: object
+      properties:
+        weekStart: { type: string, format: date }
+        boardsCompleted: { type: integer }
+        framesUnlocked: { type: integer }
+        averageSeconds: { type: number }
+      required: [weekStart, boardsCompleted, framesUnlocked, averageSeconds]
+
+    RecentUnlock:
+      type: object
+      properties:
+        frameId: { type: string }
+        flipbookId: { type: string }
+        flipbookName: { type: string }
+        flipbookNumber: { type: integer }
+        position: { type: integer }
+        name: { type: string }
+        mediaUrl: { type: string }
+        mediaType:
+          type: string
+          enum: [video, gif, url, image]
+        unlockedAt: { type: string, format: date-time }
+      required: [frameId, flipbookId, flipbookName, flipbookNumber, position, name, mediaUrl, mediaType, unlockedAt]
+
+    DebugFlipbookFrame:
+      type: object
+      properties:
+        frameId: { type: string }
+        position: { type: integer }
+        name: { type: string }
+        mediaUrl: { type: string }
+        mediaType:
+          type: string
+          enum: [video, gif, url, image]
+        unlocked: { type: boolean }
+      required: [frameId, position, name, mediaUrl, mediaType, unlocked]
+
+    DebugFlipbookUnlocks:
+      type: object
+      properties:
+        flipbookId: { type: string }
+        flipbookName: { type: string }
+        frames:
+          type: array
+          items:
+            $ref: "#/components/schemas/DebugFlipbookFrame"
+      required: [flipbookId, flipbookName, frames]
+
+    DebugFlipbookUnlocksInput:
+      type: object
+      properties:
+        unlockedFrameIds:
+          type: array
+          items: { type: string }
+      required: [unlockedFrameIds]

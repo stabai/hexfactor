@@ -1,0 +1,1 @@
+{"version":3,"file":"answerResult.d.ts","sourceRoot":"","sources":["../../../src/generated/types/answerResult.ts"],"names":[],"mappings":"AAAA;;;;;;GAMG;AACH,OAAO,KAAK,EAAE,aAAa,EAAE,MAAM,iBAAiB,CAAC;AAErD,MAAM,WAAW,YAAY;IAC3B,OAAO,EAAE,OAAO,CAAC;IACjB,aAAa,CAAC,EAAE,aAAa,GAAG,IAAI,CAAC;IACrC,gBAAgB,EAAE,OAAO,CAAC;CAC3B"}

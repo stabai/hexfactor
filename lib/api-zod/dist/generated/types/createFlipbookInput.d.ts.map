@@ -1,0 +1,1 @@
+{"version":3,"file":"createFlipbookInput.d.ts","sourceRoot":"","sources":["../../../src/generated/types/createFlipbookInput.ts"],"names":[],"mappings":"AAAA;;;;;;GAMG;AACH,OAAO,KAAK,EAAE,6BAA6B,EAAE,MAAM,iCAAiC,CAAC;AAErF,MAAM,WAAW,mBAAmB;IAClC,IAAI,EAAE,MAAM,CAAC;IACb,kBAAkB;IAClB,MAAM,EAAE,6BAA6B,EAAE,CAAC;CACzC"}
